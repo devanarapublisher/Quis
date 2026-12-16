@@ -1,788 +1,1105 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kuis Pintar Nusantara & Dunia - 10 Soal Interaktif</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Studi Kasus HKI - 10 Kasus Interaktif</title>
     <!-- Memuat Tailwind CSS untuk tata letak responsif dan modern -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Memuat Font Google 'Plus Jakarta Sans' & 'Inter' -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <!-- Memuat Font Awesome untuk Ikon -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
     <!-- Memuat Tone.js untuk efek suara interaktif -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
     <style>
-        /* Kustomisasi Font dan Gaya Game */
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
-            min-height: 100vh;
-            color: #f8fafc;
-            overflow-x: hidden;
-        }
+      /* Tema gelap modern dengan aksen ungu & kuning */
+      body {
+        font-family: "Inter", sans-serif;
+        background: radial-gradient(
+          circle at top right,
+          #2e1065 0%,
+          #0b0e1a 45%,
+          #070912 100%
+        );
+        min-height: 100vh;
+        color: #f8fafc;
+        overflow-x: hidden;
+      }
 
-        h1, h2, h3, .font-heading {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
+      h1,
+      h2,
+      h3,
+      .font-heading {
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
 
-        /* Efek Kaca (Glassmorphism) */
-        .glass-card {
-            background: rgba(255, 255, 255, 0.07);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        }
+      /* Kartu utama bergaya gelap modern dengan aksen ungu */
+      .case-shell {
+        background: linear-gradient(
+          180deg,
+          rgba(19, 24, 54, 0.94) 0%,
+          rgba(11, 15, 34, 0.97) 100%
+        );
+        border: 1px solid rgba(168, 85, 247, 0.35);
+        box-shadow:
+          0 25px 60px -15px rgba(0, 0, 0, 0.75),
+          0 0 35px rgba(124, 58, 237, 0.16);
+      }
 
-        /* Animasi Tombol Pilihan Jawaban */
-        .option-btn {
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
+      /* Kotak narasi studi kasus dengan garis aksen ungu di kiri */
+      .story-box {
+        background: rgba(15, 20, 46, 0.9);
+        border: 1px solid rgba(139, 92, 246, 0.25);
+        border-left: 4px solid #8b5cf6;
+      }
 
-        .option-btn:not(:disabled):hover {
-            transform: translateY(-2px);
-            background: rgba(255, 255, 255, 0.14);
-            border-color: rgba(129, 140, 248, 0.6);
-            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.3);
-        }
+      /* Tombol pilihan A, B, C */
+      .option-btn {
+        background: rgba(24, 30, 64, 0.85);
+        border: 1px solid rgba(139, 92, 246, 0.28);
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
 
-        .option-btn:not(:disabled):active {
-            transform: translateY(0);
-        }
+      .option-btn:not(:disabled):hover {
+        transform: translateY(-2px);
+        background: rgba(42, 34, 88, 0.92);
+        border-color: #facc15;
+        box-shadow: 0 10px 24px -8px rgba(250, 204, 21, 0.25);
+      }
 
-        /* Status Jawaban Benar & Salah */
-        .option-correct {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(5, 150, 105, 0.35) 100%) !important;
-            border-color: #10b981 !important;
-            color: #ecfdf5 !important;
-            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
-        }
+      .option-btn:not(:disabled):active {
+        transform: translateY(0);
+      }
 
-        .option-wrong {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.25) 0%, rgba(220, 38, 38, 0.35) 100%) !important;
-            border-color: #ef4444 !important;
-            color: #fef2f2 !important;
-            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
-        }
+      /* Badge bulat A / B / C */
+      .choice-circle {
+        background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+      }
 
-        /* Animasi Muncul (Fade & Slide) */
-        @keyframes slideUpFade {
-            from {
-                opacity: 0;
-                transform: translateY(18px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+      /* Sorotan pilihan benar & salah */
+      .option-correct {
+        background: linear-gradient(
+          135deg,
+          rgba(16, 185, 129, 0.22) 0%,
+          rgba(5, 150, 105, 0.3) 100%
+        ) !important;
+        border-color: #10b981 !important;
+        color: #ecfdf5 !important;
+      }
 
-        .animate-slide-up {
-            animation: slideUpFade 0.4s ease-out forwards;
-        }
+      .option-wrong {
+        background: linear-gradient(
+          135deg,
+          rgba(239, 68, 68, 0.22) 0%,
+          rgba(220, 38, 38, 0.3) 100%
+        ) !important;
+        border-color: #ef4444 !important;
+        color: #fef2f2 !important;
+      }
 
-        /* Animasi Getar untuk Jawaban Salah */
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-6px); }
-            40%, 80% { transform: translateX(6px); }
+      /* Animasi masuk & getar */
+      @keyframes slideUpFade {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
         }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
 
-        .animate-shake {
-            animation: shake 0.4s ease-in-out;
-        }
+      .animate-slide-up {
+        animation: slideUpFade 0.35s ease-out forwards;
+      }
 
-        /* Custom Scrollbar untuk Halaman Ulasan */
-        ::-webkit-scrollbar {
-            width: 8px;
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
         }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.6);
-            border-radius: 10px;
+        20%,
+        60% {
+          transform: translateX(-5px);
         }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(99, 102, 241, 0.5);
-            border-radius: 10px;
+        40%,
+        80% {
+          transform: translateX(5px);
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(99, 102, 241, 0.8);
-        }
+      }
+
+      .animate-shake {
+        animation: shake 0.35s ease-in-out;
+      }
+
+      /* Scrollbar halus pada daftar rekapitulasi */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: rgba(11, 15, 34, 0.7);
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(139, 92, 246, 0.55);
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(250, 204, 21, 0.75);
+      }
     </style>
-</head>
-<body class="flex flex-col items-center justify-center p-4 sm:p-6 md:p-8">
+  </head>
+  <body class="flex flex-col items-center justify-center p-3 sm:p-6 md:p-8">
+    <!-- Dekorasi Cahaya Latar -->
+    <div
+      class="fixed top-[-10%] left-[-8%] w-80 h-80 bg-purple-700/20 rounded-full blur-3xl pointer-events-none"
+    ></div>
+    <div
+      class="fixed bottom-[-10%] right-[-8%] w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"
+    ></div>
 
-    <!-- Dekorasi Latar Belakang -->
-    <div class="fixed top-[-10%] left-[-10%] w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="fixed bottom-[-10%] right-[-10%] w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
-
-    <!-- Kontainer Utama Game -->
-    <main class="w-full max-w-3xl z-10">
-
-        <!-- Header Kontrol Suara -->
-        <div class="flex justify-between items-center mb-4 px-1">
-            <div class="flex items-center gap-2 text-indigo-300 text-sm font-medium">
-                <i class="fa-solid fa-brain text-indigo-400"></i>
-                <span>Kuis Edukasi Interaktif</span>
-            </div>
-            <button id="sound-toggle" class="glass-card px-3 py-1.5 rounded-full text-xs font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-2 cursor-pointer" title="Aktifkan/Matikan Suara">
-                <i id="sound-icon" class="fa-solid fa-volume-high text-indigo-400"></i>
-                <span id="sound-text">Suara: ON</span>
-            </button>
+    <!-- Kontainer Utama Aplikasi -->
+    <main class="w-full max-w-2xl z-10">
+      <!-- Bar Kontrol Atas: Judul Singkat, Skor & Toggle Suara -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+        <div
+          class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-amber-300"
+        >
+          <i class="fa-solid fa-magnifying-glass-chart text-amber-400"></i>
+          <span>Detektif Kasus HKI</span>
         </div>
 
-        <!-- ========================================== -->
-        <!-- 1. LAYAR MULAI (START SCREEN)              -->
-        <!-- ========================================== -->
-        <section id="start-screen" class="glass-card rounded-3xl p-6 sm:p-10 text-center animate-slide-up">
-            <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-                <i class="fa-solid fa-lightbulb text-4xl text-white"></i>
-            </div>
+        <div class="flex items-center gap-2">
+          <div
+            id="top-score-pill"
+            class="hidden items-center gap-1.5 bg-slate-900/90 border border-purple-400/30 px-3 py-1 rounded-full text-xs font-bold text-amber-300"
+          >
+            <i class="fa-solid fa-star text-amber-400"></i>
+            <span>Skor:</span>
+            <span id="live-score">0</span>
+          </div>
 
-            <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-semibold tracking-wider uppercase mb-3">
-                10 Soal Pilihan Ganda • Mode Pahamkan!
+          <button
+            id="sound-toggle"
+            class="bg-slate-900/90 border border-purple-400/30 px-3 py-1 rounded-full text-xs font-medium text-slate-200 hover:border-amber-400/60 transition flex items-center gap-1.5 cursor-pointer"
+            title="Aktifkan/Matikan Suara"
+          >
+            <i
+              id="sound-icon"
+              class="fa-solid fa-volume-high text-amber-400"
+            ></i>
+            <span id="sound-text">Suara ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- 1. LAYAR AWAL KARTU KASUS HKI              -->
+      <!-- ========================================== -->
+      <section
+        id="start-screen"
+        class="case-shell rounded-3xl p-5 sm:p-8 animate-slide-up"
+      >
+        <div class="flex items-center justify-between mb-5">
+          <span
+            class="px-3.5 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-extrabold tracking-wider uppercase shadow"
+          >
+            10 KASUS HKI
+          </span>
+          <div
+            class="w-10 h-10 rounded-full border-2 border-amber-400/80 bg-amber-400/10 flex items-center justify-center text-amber-300"
+          >
+            <i class="fa-solid fa-magnifying-glass text-base"></i>
+          </div>
+        </div>
+
+        <h1
+          class="text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-white mb-4"
+        >
+          Kuis Studi Kasus HKI
+        </h1>
+
+        <div
+          class="story-box rounded-2xl p-4 sm:p-5 mb-6 text-sm sm:text-base text-slate-200 leading-relaxed"
+        >
+          Analisis
+          <strong class="text-amber-300"
+            >10 kasus nyata seputar Hak Kekayaan Intelektual</strong
+          >
+          mulai dari poster digital, tugas makalah, logo kafe, musik, aplikasi
+          bajakan, alat penyiram otomatis, botol tiruan, resep rahasia,
+          ilustrasi asli, hingga aplikasi catatan belajar. Pilih
+          <strong class="text-purple-300">A, B, atau C</strong> dan baca fitur
+          <strong class="text-amber-300">"Pahamkan!"</strong> di setiap kasus.
+        </div>
+
+        <button
+          id="start-btn"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-purple-600 via-violet-600 to-purple-700 hover:from-purple-500 hover:to-violet-600 text-white font-extrabold text-base sm:text-lg tracking-wide shadow-lg shadow-purple-700/40 border border-amber-300/30 transition flex items-center justify-center gap-3 cursor-pointer"
+        >
+          <span>MULAI ANALISIS KASUS</span>
+          <i class="fa-solid fa-arrow-right text-amber-300"></i>
+        </button>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- 2. LAYAR KARTU STUDI KASUS (QUIZ CARD)     -->
+      <!-- ========================================== -->
+      <section
+        id="quiz-screen"
+        class="hidden case-shell rounded-3xl p-5 sm:p-7 animate-slide-up"
+      >
+        <!-- Baris Atas Kartu: Badge KASUS 1..10 & Ikon Kaca Pembesar -->
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span
+              id="case-badge"
+              class="px-3.5 py-1.5 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow"
+            >
+              KASUS 1
             </span>
+            <span
+              id="answered-status-pill"
+              class="hidden px-2.5 py-1 rounded-full text-xs font-bold"
+            ></span>
+          </div>
 
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-white mb-4 tracking-tight">
-                Uji Wawasan Nusantara & Dunia
-            </h1>
+          <div
+            class="w-10 h-10 rounded-full border-2 border-amber-400/80 bg-amber-400/10 flex items-center justify-center text-amber-300 shrink-0"
+            title="Analisis Kasus HKI"
+          >
+            <i class="fa-solid fa-magnifying-glass text-base"></i>
+          </div>
+        </div>
 
-            <p class="text-slate-300 text-base sm:text-lg max-w-xl mx-auto mb-8 leading-relaxed">
-                Tantang pengetahuanmu seputar <strong class="text-indigo-300">Sains, Sejarah, Geografi, Teknologi,</strong> dan <strong class="text-purple-300">Budaya Indonesia</strong>. Setiap soal dilengkapi penjelasan ringkas agar kamu benar-benar paham!
-            </p>
+        <!-- Indikator Progres Kasus (1 s.d. 10) -->
+        <div class="mb-5">
+          <div
+            class="flex justify-between items-center text-xs text-slate-400 font-semibold mb-1.5"
+          >
+            <span id="progress-label">Kasus 1 dari 10</span>
+            <span id="answered-count-label">0/10 Dijawab</span>
+          </div>
+          <div
+            class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-purple-500/20"
+          >
+            <div
+              id="progress-bar"
+              class="h-full bg-gradient-to-r from-purple-500 to-amber-400 rounded-full transition-all duration-300"
+              style="width: 10%"
+            ></div>
+          </div>
+        </div>
 
-            <!-- Kartu Informasi Kategori -->
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-8 text-xs font-medium">
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 flex flex-col items-center gap-1.5">
-                    <i class="fa-solid fa-atom text-cyan-400 text-base"></i>
-                    <span>Sains</span>
-                </div>
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 flex flex-col items-center gap-1.5">
-                    <i class="fa-solid fa-landmark text-amber-400 text-base"></i>
-                    <span>Sejarah</span>
-                </div>
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 flex flex-col items-center gap-1.5">
-                    <i class="fa-solid fa-earth-asia text-emerald-400 text-base"></i>
-                    <span>Geografi</span>
-                </div>
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 flex flex-col items-center gap-1.5">
-                    <i class="fa-solid fa-microchip text-indigo-400 text-base"></i>
-                    <span>Teknologi</span>
-                </div>
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 flex flex-col items-center gap-1.5 col-span-2 sm:col-span-1">
-                    <i class="fa-solid fa-masks-theater text-rose-400 text-base"></i>
-                    <span>Budaya RI</span>
-                </div>
+        <!-- Judul Kasus Kapital Tebal -->
+        <h2
+          id="case-title"
+          class="text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white mb-3.5"
+        >
+          POSTER DIGITAL DICURI
+        </h2>
+
+        <!-- Kotak Deskripsi Situasi Kasus -->
+        <div class="story-box rounded-2xl p-4 sm:p-5 mb-5">
+          <p
+            id="case-description"
+            class="text-sm sm:text-base text-slate-100 leading-relaxed"
+          >
+            Deskripsi kasus akan tampil di sini.
+          </p>
+        </div>
+
+        <!-- Pertanyaan dengan Aksen Kuning -->
+        <h3
+          id="question-text"
+          class="text-base sm:text-lg font-bold text-amber-300 mb-4 leading-snug"
+        >
+          Pertanyaan kasus akan tampil di sini.
+        </h3>
+
+        <!-- Daftar Tombol Pilihan A, B, C -->
+        <div id="options-container" class="space-y-3 mb-5">
+          <!-- Tombol A, B, C dibuat melalui JS -->
+        </div>
+
+        <!-- Kotak Penjelasan "Pahamkan!" -->
+        <div
+          id="feedback-box"
+          class="hidden rounded-2xl p-4 sm:p-5 mb-5 border animate-slide-up"
+        >
+          <div class="flex items-start gap-3">
+            <div
+              id="feedback-icon-wrap"
+              class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
+            >
+              <i id="feedback-icon" class="fa-solid fa-check text-base"></i>
             </div>
+            <div class="flex-1 min-w-0">
+              <div
+                class="flex flex-wrap items-center justify-between gap-2 mb-1"
+              >
+                <span
+                  id="feedback-status-title"
+                  class="font-extrabold text-sm sm:text-base"
+                >
+                  Jawaban Tepat!
+                </span>
+                <span
+                  class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider"
+                >
+                  <i class="fa-solid fa-lightbulb mr-1"></i>Pahamkan!
+                </span>
+              </div>
+              <p
+                id="feedback-explanation"
+                class="text-xs sm:text-sm text-slate-200 leading-relaxed"
+              >
+                Penjelasan jawaban benar akan tampil di sini.
+              </p>
+            </div>
+          </div>
+        </div>
 
-            <button id="start-btn" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-lg shadow-xl shadow-indigo-600/30 transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer flex items-center justify-center gap-3 mx-auto">
-                <span>Mulai Kuis Sekarang</span>
-                <i class="fa-solid fa-arrow-right"></i>
+        <!-- Tombol Navigasi: Kasus Sebelumnya / Kasus Berikutnya / Lihat Ringkasan -->
+        <div
+          class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-purple-500/20"
+        >
+          <button
+            id="prev-btn"
+            class="px-5 py-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none border border-purple-400/30 text-slate-200 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <i class="fa-solid fa-chevron-left text-amber-300"></i>
+            <span>Kasus Sebelumnya</span>
+          </button>
+
+          <button
+            id="next-btn"
+            class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-extrabold text-sm shadow-lg shadow-purple-700/30 border border-amber-300/30 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span id="next-btn-text">Kasus Berikutnya</span>
+            <i
+              id="next-btn-icon"
+              class="fa-solid fa-chevron-right text-amber-300"
+            ></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- 3. LAYAR RINGKASAN SKOR & REKAPITULASI      -->
+      <!-- ========================================== -->
+      <section
+        id="summary-screen"
+        class="hidden case-shell rounded-3xl p-5 sm:p-8 animate-slide-up"
+      >
+        <div class="text-center border-b border-purple-500/25 pb-6 mb-6">
+          <div
+            class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-purple-600 to-amber-400 flex items-center justify-center shadow-lg"
+          >
+            <i class="fa-solid fa-trophy text-3xl text-slate-950"></i>
+          </div>
+
+          <span
+            class="inline-block px-3 py-1 rounded-full bg-purple-600/30 border border-purple-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-2"
+          >
+            Ringkasan Hasil Kuis HKI
+          </span>
+
+          <h2
+            id="summary-heading"
+            class="text-2xl sm:text-3xl font-extrabold text-white mb-1.5"
+          >
+            Rekapitulasi 10 Kasus
+          </h2>
+          <p
+            id="summary-subtext"
+            class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto mb-5"
+          >
+            Berikut rincian skor dan pembahasan "Pahamkan!" untuk seluruh kasus
+            HKI.
+          </p>
+
+          <!-- Statistik Skor, Benar, Salah -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-md mx-auto mb-5">
+            <div
+              class="bg-slate-900/90 border border-amber-400/30 rounded-2xl p-3"
+            >
+              <div class="text-[11px] sm:text-xs text-slate-400 font-semibold">
+                Skor Akhir
+              </div>
+              <div
+                id="final-score"
+                class="text-xl sm:text-3xl font-extrabold text-amber-300"
+              >
+                0
+              </div>
+              <div class="text-[10px] text-slate-400">dari 100</div>
+            </div>
+            <div
+              class="bg-emerald-950/50 border border-emerald-500/30 rounded-2xl p-3"
+            >
+              <div
+                class="text-[11px] sm:text-xs text-emerald-300 font-semibold"
+              >
+                Benar
+              </div>
+              <div
+                id="final-correct"
+                class="text-xl sm:text-3xl font-extrabold text-emerald-400"
+              >
+                0
+              </div>
+              <div class="text-[10px] text-emerald-300/70">kasus</div>
+            </div>
+            <div
+              class="bg-rose-950/50 border border-rose-500/30 rounded-2xl p-3"
+            >
+              <div class="text-[11px] sm:text-xs text-rose-300 font-semibold">
+                Salah / Kosong
+              </div>
+              <div
+                id="final-wrong"
+                class="text-xl sm:text-3xl font-extrabold text-rose-400"
+              >
+                0
+              </div>
+              <div class="text-[10px] text-rose-300/70">kasus</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button
+              id="back-to-cases-btn"
+              class="px-5 py-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-purple-400/30 text-slate-200 font-bold text-sm transition flex items-center gap-2 cursor-pointer"
+            >
+              <i class="fa-solid fa-arrow-left text-amber-300"></i>
+              <span>Kembali ke Kasus 1</span>
             </button>
-        </section>
+            <button
+              id="restart-btn"
+              class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-extrabold text-sm shadow-lg shadow-purple-700/30 border border-amber-300/30 transition flex items-center gap-2 cursor-pointer"
+            >
+              <i class="fa-solid fa-rotate-right text-amber-300"></i>
+              <span>Ulangi Kuis</span>
+            </button>
+          </div>
+        </div>
 
-        <!-- ========================================== -->
-        <!-- 2. LAYAR PERMAINAN KUIS (QUIZ SCREEN)      -->
-        <!-- ========================================== -->
-        <section id="quiz-screen" class="hidden glass-card rounded-3xl p-5 sm:p-8 animate-slide-up">
-            <!-- Bar Atas: Indikator Progres & Skor Real-Time -->
-            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-                <div class="flex items-center gap-3">
-                    <span id="question-counter" class="px-3.5 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 font-bold text-sm">
-                        Soal 1 / 10
-                    </span>
-                    <span id="category-badge" class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 text-xs font-semibold flex items-center gap-1.5">
-                        <i class="fa-solid fa-tag text-indigo-400"></i>
-                        <span>Kategori</span>
-                    </span>
-                </div>
-
-                <!-- Penghitung Skor Real-time -->
-                <div class="flex items-center gap-2 bg-slate-900/60 border border-white/10 px-4 py-1.5 rounded-xl">
-                    <i class="fa-solid fa-star text-amber-400"></i>
-                    <span class="text-xs text-slate-400 uppercase font-semibold">Skor:</span>
-                    <span id="live-score" class="text-base font-extrabold text-amber-300">0</span>
-                </div>
-            </div>
-
-            <!-- Progress Bar Visual -->
-            <div class="w-full h-2.5 bg-slate-800/80 rounded-full overflow-hidden mb-7 p-0.5 border border-white/5">
-                <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full transition-all duration-500" style="width: 10%;"></div>
-            </div>
-
-            <!-- Teks Pertanyaan -->
-            <div class="mb-6">
-                <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-white leading-snug">
-                    Memuat pertanyaan...
-                </h2>
-            </div>
-
-            <!-- Daftar Pilihan Jawaban (A, B, C, D) -->
-            <div id="options-container" class="grid grid-cols-1 gap-3.5 mb-6">
-                <!-- Tombol pilihan akan dimasukkan oleh JavaScript -->
-            </div>
-
-            <!-- Kotak Penjelasan Langsung ("Pahamkan!") -->
-            <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 mb-6 border transition-all animate-slide-up">
-                <div class="flex items-start gap-3.5">
-                    <div id="feedback-icon-wrap" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
-                        <i id="feedback-icon" class="fa-solid fa-check text-lg"></i>
-                    </div>
-                    <div class="flex-1">
-                        <h3 id="feedback-title" class="font-bold text-base sm:text-lg mb-1">
-                            Jawaban Benar!
-                        </h3>
-                        <div class="text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-1 flex items-center gap-1.5">
-                            <i class="fa-solid fa-book-open"></i>
-                            <span>Pahamkan! Ini Penjelasannya:</span>
-                        </div>
-                        <p id="feedback-explanation" class="text-sm sm:text-base text-slate-200 leading-relaxed">
-                            Penjelasan mengenai jawaban akan tampil di sini.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tombol Lanjut ke Soal Berikutnya -->
-            <div class="flex justify-end">
-                <button id="next-btn" class="hidden w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-base shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2.5 cursor-pointer">
-                    <span id="next-btn-text">Soal Berikutnya</span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </button>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- 3. LAYAR HASIL & ULASAN LENGKAP            -->
-        <!-- ========================================== -->
-        <section id="result-screen" class="hidden glass-card rounded-3xl p-6 sm:p-8 animate-slide-up">
-            <!-- Ringkasan Skor Akhir -->
-            <div class="text-center border-b border-white/10 pb-7 mb-7">
-                <div id="result-badge-icon" class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/30">
-                    <i class="fa-solid fa-trophy text-4xl text-white"></i>
-                </div>
-
-                <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
-                    Luar Biasa!
-                </h2>
-                <p id="result-subtitle" class="text-slate-300 text-sm sm:text-base max-w-lg mx-auto mb-6">
-                    Kamu telah menyelesaikan seluruh tantangan kuis ini.
-                </p>
-
-                <!-- Kartu Statistik Skor -->
-                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-6">
-                    <div class="bg-slate-900/60 border border-white/10 rounded-2xl p-3.5">
-                        <div class="text-xs text-slate-400 font-medium mb-1">Skor Akhir</div>
-                        <div id="final-score" class="text-2xl sm:text-3xl font-extrabold text-amber-400">100</div>
-                    </div>
-                    <div class="bg-emerald-950/40 border border-emerald-500/20 rounded-2xl p-3.5">
-                        <div class="text-xs text-emerald-300 font-medium mb-1">Benar</div>
-                        <div id="total-correct" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">10</div>
-                    </div>
-                    <div class="bg-rose-950/40 border border-rose-500/20 rounded-2xl p-3.5">
-                        <div class="text-xs text-rose-300 font-medium mb-1">Salah</div>
-                        <div id="total-wrong" class="text-2xl sm:text-3xl font-extrabold text-rose-400">0</div>
-                    </div>
-                </div>
-
-                <!-- Tombol Aksi -->
-                <div class="flex flex-wrap items-center justify-center gap-3">
-                    <button id="restart-btn" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-base shadow-lg shadow-indigo-600/30 transition flex items-center gap-2.5 cursor-pointer">
-                        <i class="fa-solid fa-rotate-right"></i>
-                        <span>Mainkan Lagi</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Bagian Ulasan Seluruh Soal & Kunci Jawaban -->
-            <div>
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-list-check text-indigo-400"></i>
-                        <span>Ulasan Jawaban & Kunci Pembahasan</span>
-                    </h3>
-                    <span class="text-xs text-slate-400 bg-white/5 px-3 py-1 rounded-full">10 Soal</span>
-                </div>
-
-                <!-- Kontainer Daftar Ulasan -->
-                <div id="review-list" class="space-y-4 max-h-[460px] overflow-y-auto pr-1 sm:pr-2">
-                    <!-- Item ulasan akan di-generate melalui JS -->
-                </div>
-            </div>
-        </section>
-
+        <!-- Daftar Rekapitulasi Seluruh 10 Kasus -->
+        <div>
+          <h3
+            class="text-base sm:text-lg font-extrabold text-amber-300 mb-3.5 flex items-center gap-2"
+          >
+            <i class="fa-solid fa-clipboard-check"></i>
+            <span>Rekapitulasi Jawaban & Penjelasan Pahamkan!</span>
+          </h3>
+          <div
+            id="summary-list"
+            class="space-y-3.5 max-h-[440px] overflow-y-auto pr-1"
+          >
+            <!-- Item rekapitulasi di-render otomatis via JS -->
+          </div>
+        </div>
+      </section>
     </main>
 
     <script>
-        /**
-         * BANK DATA 10 SOAL PENGETAHUAN UMUM (Sains, Sejarah, Geografi, Teknologi, Budaya Indonesia)
-         * Setiap objek soal memiliki pertanyaan, 4 pilihan, indeks jawaban benar, kategori, dan penjelasan ("pahamkan").
-         */
-        const quizQuestions = [
-            {
-                category: "Sains",
-                icon: "fa-atom",
-                question: "Planet manakah di tata surya kita yang memiliki suhu permukaan paling panas meskipun bukan yang paling dekat dengan Matahari?",
-                options: [
-                    "Merkurius",
-                    "Venus",
-                    "Mars",
-                    "Jupiter"
-                ],
-                correctIndex: 1,
-                explanation: "Meskipun Merkurius paling dekat dengan Matahari, Venus adalah planet terpanas (sekitar 465°C) karena atmosfernya yang sangat tebal tersusun atas karbon dioksida yang memerangkap panas secara ekstrem (efek rumah kaca)."
-            },
-            {
-                category: "Budaya Indonesia",
-                icon: "fa-masks-theater",
-                question: "Alat musik tradisional Sasando yang dimainkan dengan cara dipetik dan memiliki wadah resonansi dari daun lontar berasal dari provinsi mana?",
-                options: [
-                    "Maluku",
-                    "Sulawesi Selatan",
-                    "Nusa Tenggara Timur (NTT)",
-                    "Kalimantan Barat"
-                ],
-                correctIndex: 2,
-                explanation: "Sasando berasal dari Pulau Rote, Nusa Tenggara Timur (NTT). Nama 'Sasando' berasal dari kata dalam bahasa Rote 'sasandu' yang berarti alat yang bergetar atau berbunyi, dengan wadah resonansi khas dari anyaman daun lontar."
-            },
-            {
-                category: "Teknologi",
-                icon: "fa-microchip",
-                question: "Dalam dunia komputasi dan internet, apa kepanjangan dari 'HTTP' yang sering kita lihat di awal alamat situs web?",
-                options: [
-                    "HyperText Transfer Protocol",
-                    "High Tech Transmission Process",
-                    "Hyperlink Text Terminal Program",
-                    "Host Transfer Technology Protocol"
-                ],
-                correctIndex: 0,
-                explanation: "HTTP adalah singkatan dari HyperText Transfer Protocol, yaitu protokol jaringan standar yang digunakan untuk mengirim dan menerima dokumen hypertext (halaman web) antara server web dan peramban (browser) pengguna."
-            },
-            {
-                category: "Geografi",
-                icon: "fa-earth-asia",
-                question: "Selat strategis di Indonesia yang memisahkan Pulau Sumatra dengan Semenanjung Malaya dan menjadi salah satu jalur pelayaran tersibuk di dunia adalah...",
-                options: [
-                    "Selat Sunda",
-                    "Selat Makassar",
-                    "Selat Karimata",
-                    "Selat Malaka"
-                ],
-                correctIndex: 3,
-                explanation: "Selat Malaka terletak di antara Pulau Sumatra (Indonesia) dan Semenanjung Malaya (Malaysia/Singapura). Selat ini menghubungkan Samudra Hindia dengan Samudra Pasifik serta menjadi urat nadi perdagangan maritim internasional."
-            },
-            {
-                category: "Sejarah",
-                icon: "fa-landmark",
-                question: "Peristiwa Sumpah Pemuda yang melahirkan ikrar satu tanah air, satu bangsa, dan satu bahasa Indonesia diperingati setiap tanggal...",
-                options: [
-                    "17 Agustus 1945",
-                    "28 Oktober 1928",
-                    "20 Mei 1908",
-                    "10 November 1945"
-                ],
-                correctIndex: 1,
-                explanation: "Sumpah Pemuda dicetuskan pada Kongres Pemuda II tanggal 28 Oktober 1928 di Batavia (Jakarta). Pada momen bersejarah ini pula lagu 'Indonesia Raya' ciptaan W.R. Supratman pertama kali diperdengarkan."
-            },
-            {
-                category: "Sains",
-                icon: "fa-dna",
-                question: "Bagian sel tumbuhan yang mengandung zat hijau daun (klorofil) dan berfungsi sebagai tempat berlangsungnya proses fotosintesis adalah...",
-                options: [
-                    "Mitokondria",
-                    "Ribosom",
-                    "Kloroplas",
-                    "Vakuola"
-                ],
-                correctIndex: 2,
-                explanation: "Kloroplas adalah organel sel tumbuhan yang mengandung pigmen klorofil. Klorofil menyerap energi cahaya matahari untuk mengubah air dan karbon dioksida menjadi glukosa (energi) serta oksigen."
-            },
-            {
-                category: "Budaya Indonesia",
-                icon: "fa-gopuram",
-                question: "Candi Borobudur yang merupakan monumen Buddha terbesar di dunia dan masuk situs warisan dunia UNESCO terletak di kabupaten mana?",
-                options: [
-                    "Kabupaten Sleman, DIY",
-                    "Kabupaten Magelang, Jawa Tengah",
-                    "Kabupaten Klaten, Jawa Tengah",
-                    "Kabupaten Mojokerto, Jawa Timur"
-                ],
-                correctIndex: 1,
-                explanation: "Candi Borobudur terletak di Kabupaten Magelang, Jawa Tengah (bukan di Yogyakarta, meski dekat secara geografis). Candi ini dibangun pada masa Dinasti Syailendra sekitar abad ke-8 hingga ke-9 Masehi."
-            },
-            {
-                category: "Geografi",
-                icon: "fa-mountain",
-                question: "Benua manakah di dunia yang tidak memiliki negara sama sekali dan hampir seluruh permukaannya tertutup lapisan es abadi?",
-                options: [
-                    "Arktik",
-                    "Greenland",
-                    "Antarktika",
-                    "Oseania"
-                ],
-                correctIndex: 2,
-                explanation: "Antarktika di Kutub Selatan adalah satu-satunya benua tanpa negara berdaulat dan tanpa penduduk tetap. Wilayah ini diatur oleh Traktat Antarktika khusus untuk penelitian ilmiah damai. (Catatan: Arktik adalah lautan beku, bukan benua)."
-            },
-            {
-                category: "Teknologi",
-                icon: "fa-robot",
-                question: "Teknologi kecerdasan buatan yang memungkinkan komputer belajar dari pola data tanpa harus diprogram secara eksplisit untuk setiap aturan disebut...",
-                options: [
-                    "Cloud Computing",
-                    "Machine Learning",
-                    "Blockchain",
-                    "Virtual Reality"
-                ],
-                correctIndex: 1,
-                explanation: "Machine Learning (Pembelajaran Mesin) adalah cabang dari Kecerdasan Buatan (AI) yang berfokus pada pengembangan algoritma agar sistem dapat belajar dari data historis, mengenali pola, dan membuat prediksi secara mandiri."
-            },
-            {
-                category: "Sejarah",
-                icon: "fa-scroll",
-                question: "Kerajaan maritim bercorak Buddha terbesar di Nusantara yang berpusat di Sumatra dan menguasai jalur perdagangan Selat Malaka pada abad ke-7 hingga ke-12 adalah...",
-                options: [
-                    "Kerajaan Majapahit",
-                    "Kerajaan Kutai",
-                    "Kerajaan Tarumanegara",
-                    "Kerajaan Sriwijaya"
-                ],
-                correctIndex: 3,
-                explanation: "Kerajaan Sriwijaya yang berpusat di Palembang, Sumatra Selatan, dikenal sebagai kerajaan maritim terkuat di Asia Tenggara pada masanya serta menjadi pusat pembelajaran agama Buddha bertaraf internasional."
+      /**
+       * DATA 10 STUDI KASUS HKI LENGKAP (SESUAI GAMBAR & PROMPT)
+       * Setiap kasus memuat nomor kasus (1..10), judul kapital, deskripsi situasi,
+       * pertanyaan, opsi A, B, C, indeks jawaban benar, dan penjelasan "Pahamkan!".
+       */
+      const hkiCases = [
+        {
+          caseNumber: 1,
+          title: "POSTER DIGITAL DICURI",
+          description:
+            "Dita membuat poster digital untuk lomba desain kampus. Dua minggu kemudian, posternya sudah diunggah di media sosial oleh akun lain dengan nama pembuatnya sendiri, tanpa menyebut Dita.",
+          question: "Apa pelanggaran HKI yang paling tepat dalam kasus ini?",
+          options: [
+            "Tidak ada pelanggaran, karena poster sudah tersebar di internet.",
+            "Pelanggaran hak cipta dan plagiarisme, karena hak moral pencipta diabaikan.",
+            "Hanya pelanggaran etika biasa, bukan pelanggaran HKI.",
+          ],
+          correctIndex: 1,
+          explanation:
+            "Pahamkan! Poster digital dilindungi hak cipta sejak diwujudkan. Mengklaim karya orang lain sebagai milik sendiri tanpa mencantumkan nama pencipta melanggar hak moral pencipta (untuk tetap dicantumkan namanya dan tidak diakui pihak lain) sekaligus merupakan bentuk plagiarisme.",
+        },
+        {
+          caseNumber: 2,
+          title: "TUGAS DARI INTERNET",
+          description:
+            "Raka harus mengumpulkan makalah. Ia menyalin hampir seluruh paragraf dari sebuah artikel daring, mengganti beberapa kata, lalu mengumpulkannya tanpa mencantumkan sumber.",
+          question: "Bagaimana seharusnya Raka memakai tulisan orang lain?",
+          options: [
+            "Aman, asalkan beberapa kata sudah diganti.",
+            "Wajib menyebut sumber dan memakai kutipan. Tanpa itu, tergolong plagiarisme.",
+            "Tidak masalah, karena internet adalah milik publik.",
+          ],
+          correctIndex: 1,
+          explanation:
+            "Pahamkan! Artikel di internet tetap memiliki pencipta dan perlindungan hak cipta. Mengganti beberapa kata saja tanpa mencantumkan sumber dan format kutipan yang tepat tetap tergolong plagiarisme.",
+        },
+        {
+          caseNumber: 3,
+          title: "LOGO PINJAMAN",
+          description:
+            "Sebuah kafe baru ingin tampil keren. Pemiliknya menyalin logo merek minuman terkenal, hanya mengubah warnanya sedikit, lalu memasangnya di gelas dan spanduk.",
+          question: "Apa yang tepat tentang tindakan meniru logo merek ini?",
+          options: [
+            "Boleh, asalkan kafe itu tidak dijual secara resmi.",
+            "Pelanggaran merek dagang, karena logo yang mirip dapat membingungkan konsumen.",
+            "Boleh, asalkan warnanya diganti.",
+          ],
+          correctIndex: 1,
+          explanation:
+            "Pahamkan! Merek berfungsi sebagai pembeda asal usul barang atau jasa. Meniru logo merek terkenal dengan perubahan kecil seperti mengganti warna tetap dapat menimbulkan persamaan pada pokoknya dan mengecoh atau membingungkan konsumen.",
+        },
+        {
+          caseNumber: 4,
+          title: "MUSIK TANPA IZIN",
+          description:
+            "Sinta membuat video promosi produk dan menambahkan lagu populer sebagai latar. Ia tidak memeriksa lisensinya dan hanya memakai potongan 5 detik.",
+          question: "Apa langkah yang paling benar sebelum memakai musik ini?",
+          options: [
+            "Boleh, karena lagu itu mudah ditemukan di platform publik.",
+            "Periksa lisensinya dulu. Pakai musik berlisensi, bebas royalti, atau minta izin pencipta.",
+            "Boleh, karena durasinya hanya 5 detik.",
+          ],
+          correctIndex: 1,
+          explanation:
+            "Pahamkan! Tidak ada aturan 'batas aman 5 detik' yang otomatis membebaskan penggunaan lagu populer untuk keperluan promosi. Pastikan menggunakan musik dengan lisensi yang sesuai, bebas royalti (royalty-free), atau sudah mendapat izin pemegang hak.",
+        },
+        {
+          caseNumber: 5,
+          title: "APLIKASI BAJAKAN",
+          description:
+            "Dimas mendapatkan aplikasi desain berbayar secara gratis dari situs tidak resmi. Ia lalu membagikan file instalasinya ke grup kelasnya supaya teman-temannya ikut menikmati.",
+          question: "Bagaimana penilaian yang tepat atas tindakan Dimas?",
+          options: [
+            "Tidak melanggar, karena Dimas tidak mengambil uang.",
+            "Termasuk pembajakan dan melanggar hak cipta perangkat lunak.",
+            "Boleh, asalkan aplikasinya sudah tidak dijual lagi.",
+          ],
+          correctIndex: 1,
+          explanation:
+            "Pahamkan! Program komputer/aplikasi dilindungi hak cipta. Mengunduh installer dari sumber tidak resmi dan mendistribusikannya kembali tanpa lisensi sah merupakan pelanggaran hak ekonomi (penggandaan/distribusi) meskipun tidak dipungut bayaran.",
+        },
+        {
+          caseNumber: 6,
+          title: "ALAT PENYIRAM OTOMATIS",
+          description:
+            "Nadia menciptakan alat penyiram tanaman yang menyala sendiri saat tanah kering. Cara kerja sensornya belum pernah dipakai orang lain dan alat ini bisa diproduksi massal. Ia ingin melindunginya secara hukum.",
+          question:
+            "Jenis HKI apa yang paling tepat untuk melindungi invensi teknis ini?",
+          options: [
+            "Hak cipta, karena alat itu adalah karya teknologi.",
+            "Paten, karena melindungi invensi teknis yang baru dan bisa diterapkan di industri.",
+            "Merek, karena alat itu perlu nama yang unik.",
+          ],
+          correctIndex: 1,
+          explanation:
+            "Pahamkan! Solusi teknis baru atas suatu masalah teknologi yang memiliki langkah inventif/kebaruan dan dapat diterapkan dalam industri dilindungi melalui Paten, bukan hak cipta (yang melindungi ekspresi karya) maupun merek (yang melindungi identitas dagang).",
+        },
+        {
+          caseNumber: 7,
+          title: "BOTOL YANG DITIRU",
+          description:
+            "Sebuah produsen minuman merancang botol dengan bentuk lekuk khusus. Pesaing membuat botol dengan bentuk yang hampir sama persis agar terlihat seperti produk aslinya.",
+          question: "Apa dampak hukum dari tindakan pesaing ini?",
+          options: [
+            "Tidak melanggar, karena bentuk botol bukan karya seni.",
+            "Bisa melanggar desain industri yang sudah terdaftar, dan menyesatkan konsumen.",
+            "Tidak melanggar, karena bentuk botol tidak dilindungi HKI sama sekali.",
+          ],
+          correctIndex: 1,
+          explanation:
+            "Pahamkan! Bentuk, konfigurasi, atau komposisi garis/warna yang memberikan kesan estetis pada suatu produk dapat dilindungi melalui Desain Industri. Meniru bentuk kemasan yang khas juga berpotensi menyesatkan konsumen.",
+        },
+        {
+          caseNumber: 8,
+          title: "RESEP YANG BOCOR",
+          description:
+            "Rendi bekerja di pabrik saus. Ia membocorkan formula bumbu rahasia perusahaan kepada pesaing dengan imbalan uang. Formula itu tidak didaftarkan sebagai paten dan dijaga kerahasiaannya oleh perusahaan.",
+          question: "Jenis HKI apa yang dilanggar dalam kasus ini?",
+          options: [
+            "Tidak ada yang dilanggar, karena resep bukan paten.",
+            "Rahasia dagang, karena informasi bernilai ekonomi yang dijaga kerahasiaannya dibocorkan.",
+            "Tidak ada yang dilanggar, karena Rendi sudah lama bekerja di sana.",
+          ],
+          correctIndex: 1,
+          explanation:
+            "Pahamkan! Informasi di bidang teknologi atau bisnis yang tidak diketahui umum, memiliki nilai ekonomi, dan dijaga kerahasiaannya melalui upaya yang patut dilindungi sebagai Rahasia Dagang. Membocorkannya tanpa hak merupakan pelanggaran rahasia dagang.",
+        },
+        {
+          caseNumber: 9,
+          title: "ILUSTRASI ASLI",
+          description:
+            "Tiga ilustrator mengirimkan karya untuk sebuah buku anak. Juri ingin memastikan siapa yang benar-benar menciptakan ilustrasinya sendiri dari awal, bukan hasil tiruan atau gabungan gambar orang lain.",
+          question: "Karya mana yang paling mungkin orisinal?",
+          options: [
+            "Ilustrasi yang di-trace dari foto dan sangat mirip gaya populer.",
+            "Ilustrasi dengan sketsa awal dan file kerja berlapis yang bisa ditunjukkan pembuatnya.",
+            "Ilustrasi gabungan beberapa gambar yang diunduh tanpa mencantumkan sumber.",
+          ],
+          correctIndex: 1,
+          explanation:
+            "Pahamkan! Karya orisinal lahir dari proses kreatif mandiri pembuatnya. Jejak proses seperti sketsa awal, tahapan pengembangan, dan file kerja berlapis (layer) membantu membuktikan bahwa ilustrasi dibuat sendiri dari awal.",
+        },
+        {
+          caseNumber: 10,
+          title: "INSPIRASI ATAU SALINAN?",
+          description:
+            "Lina membuat aplikasi catatan belajar. Idenya terinspirasi dari aplikasi milik orang lain, tetapi ia menyalin tata letak, nama fitur, dan kalimat promosi aplikasi itu hampir sama persis.",
+          question: "Manakah pernyataan yang paling tepat?",
+          options: [
+            "Ide tidak dilindungi hak cipta, tetapi menyalin ekspresi konkret karya orang lain tetap melanggar.",
+            "Semua ide yang mirip harus dihentikan karena pasti dianggap plagiarisme.",
+            "Asal diubah sedikit, karya itu sudah bebas dari plagiarisme.",
+          ],
+          correctIndex: 0,
+          explanation:
+            "Pahamkan! Dalam hukum hak cipta, ide atau konsep dasar tidak dilindungi secara eksklusif, tetapi perwujudan/ekspresi konkretnya (seperti susunan teks, desain/tata letak, atau materi promosi yang disalin) dilindungi sehingga menyalinnya hampir persis dapat melanggar hak cipta.",
+        },
+      ];
+
+      // ==========================================
+      // STATE APLIKASI
+      // ==========================================
+      let currentCaseIndex = 0;
+      // Menyimpan jawaban tiap kasus: index opsi yang dipilih atau null jika belum dijawab
+      let selectedAnswers = new Array(hkiCases.length).fill(null);
+      let soundEnabled = true;
+
+      // ==========================================
+      // ELEMEN DOM
+      // ==========================================
+      const startScreen = document.getElementById("start-screen");
+      const quizScreen = document.getElementById("quiz-screen");
+      const summaryScreen = document.getElementById("summary-screen");
+
+      const startBtn = document.getElementById("start-btn");
+      const prevBtn = document.getElementById("prev-btn");
+      const nextBtn = document.getElementById("next-btn");
+      const nextBtnText = document.getElementById("next-btn-text");
+      const nextBtnIcon = document.getElementById("next-btn-icon");
+      const backToCasesBtn = document.getElementById("back-to-cases-btn");
+      const restartBtn = document.getElementById("restart-btn");
+
+      const topScorePill = document.getElementById("top-score-pill");
+      const liveScore = document.getElementById("live-score");
+      const soundToggle = document.getElementById("sound-toggle");
+      const soundIcon = document.getElementById("sound-icon");
+      const soundText = document.getElementById("sound-text");
+
+      const caseBadge = document.getElementById("case-badge");
+      const answeredStatusPill = document.getElementById(
+        "answered-status-pill",
+      );
+      const progressLabel = document.getElementById("progress-label");
+      const answeredCountLabel = document.getElementById(
+        "answered-count-label",
+      );
+      const progressBar = document.getElementById("progress-bar");
+
+      const caseTitle = document.getElementById("case-title");
+      const caseDescription = document.getElementById("case-description");
+      const questionText = document.getElementById("question-text");
+      const optionsContainer = document.getElementById("options-container");
+
+      const feedbackBox = document.getElementById("feedback-box");
+      const feedbackIconWrap = document.getElementById("feedback-icon-wrap");
+      const feedbackIcon = document.getElementById("feedback-icon");
+      const feedbackStatusTitle = document.getElementById(
+        "feedback-status-title",
+      );
+      const feedbackExplanation = document.getElementById(
+        "feedback-explanation",
+      );
+
+      // ==========================================
+      // EFEK SUARA SINTESIS (TONE.JS)
+      // ==========================================
+      let synth = null;
+
+      function initAudio() {
+        if (!synth && typeof Tone !== "undefined") {
+          synth = new Tone.PolySynth(Tone.Synth).toDestination();
+          synth.volume.value = -9;
+        }
+      }
+
+      function playSound(type) {
+        if (!soundEnabled) return;
+        try {
+          initAudio();
+          if (Tone.context.state !== "running") {
+            Tone.start();
+          }
+          const now = Tone.now();
+          if (type === "click") {
+            synth.triggerAttackRelease("C5", "32n", now);
+          } else if (type === "correct") {
+            synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+            synth.triggerAttackRelease("C6", "8n", now + 0.12);
+          } else if (type === "wrong") {
+            synth.triggerAttackRelease(["E4", "Eb4"], "16n", now);
+            synth.triggerAttackRelease("C4", "8n", now + 0.14);
+          }
+        } catch (err) {
+          // Abaikan jika browser membatasi audio otomatis
+        }
+      }
+
+      soundToggle.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+          soundIcon.className = "fa-solid fa-volume-high text-amber-400";
+          soundText.textContent = "Suara ON";
+          playSound("click");
+        } else {
+          soundIcon.className = "fa-solid fa-volume-xmark text-slate-400";
+          soundText.textContent = "Suara OFF";
+        }
+      });
+
+      // ==========================================
+      // PERHITUNGAN SKOR & RENDER KARTU KASUS
+      // ==========================================
+      function calculateStats() {
+        let correct = 0;
+        let answered = 0;
+        selectedAnswers.forEach((ans, idx) => {
+          if (ans !== null) {
+            answered++;
+            if (ans === hkiCases[idx].correctIndex) {
+              correct++;
             }
-        ];
+          }
+        });
+        return {
+          correct,
+          answered,
+          score: correct * 10,
+        };
+      }
 
-        // ==========================================
-        // VARIABEL STATE PERMAINAN
-        // ==========================================
-        let currentQuestionIndex = 0;
-        let score = 0;
-        let correctCount = 0;
-        let userAnswers = []; // Menyimpan riwayat jawaban pemain untuk ulasan akhir
-        let isAnswered = false;
-        let soundEnabled = true;
+      function updateScoreAndProgressHeader() {
+        const stats = calculateStats();
+        liveScore.textContent = stats.score;
+        progressLabel.textContent = `Kasus ${currentCaseIndex + 1} dari ${hkiCases.length}`;
+        answeredCountLabel.textContent = `${stats.answered}/${hkiCases.length} Dijawab`;
+        progressBar.style.width = `${((currentCaseIndex + 1) / hkiCases.length) * 100}%`;
+      }
 
-        // ==========================================
-        // ELEMEN DOM
-        // ==========================================
-        const startScreen = document.getElementById('start-screen');
-        const quizScreen = document.getElementById('quiz-screen');
-        const resultScreen = document.getElementById('result-screen');
+      function startQuiz() {
+        playSound("click");
+        currentCaseIndex = 0;
+        selectedAnswers = new Array(hkiCases.length).fill(null);
 
-        const startBtn = document.getElementById('start-btn');
-        const nextBtn = document.getElementById('next-btn');
-        const nextBtnText = document.getElementById('next-btn-text');
-        const restartBtn = document.getElementById('restart-btn');
+        startScreen.classList.add("hidden");
+        summaryScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+        topScorePill.classList.remove("hidden");
+        topScorePill.classList.add("flex");
 
-        const soundToggle = document.getElementById('sound-toggle');
-        const soundIcon = document.getElementById('sound-icon');
-        const soundText = document.getElementById('sound-text');
+        renderCase(currentCaseIndex);
+      }
 
-        const questionCounter = document.getElementById('question-counter');
-        const categoryBadge = document.getElementById('category-badge');
-        const liveScore = document.getElementById('live-score');
-        const progressBar = document.getElementById('progress-bar');
-        const questionText = document.getElementById('question-text');
-        const optionsContainer = document.getElementById('options-container');
+      function renderCase(index) {
+        const currentCase = hkiCases[index];
+        const chosenOption = selectedAnswers[index];
+        const hasAnswered = chosenOption !== null;
+        const letters = ["A", "B", "C"];
 
-        const feedbackBox = document.getElementById('feedback-box');
-        const feedbackIconWrap = document.getElementById('feedback-icon-wrap');
-        const feedbackIcon = document.getElementById('feedback-icon');
-        const feedbackTitle = document.getElementById('feedback-title');
-        const feedbackExplanation = document.getElementById('feedback-explanation');
+        caseBadge.textContent = `KASUS ${currentCase.caseNumber}`;
+        caseTitle.textContent = currentCase.title;
+        caseDescription.textContent = currentCase.description;
+        questionText.textContent = currentCase.question;
 
-        // ==========================================
-        // EFEK SUARA DENGAN TONE.JS (TANPA URL EKSTERNAL)
-        // ==========================================
-        let synth = null;
+        updateScoreAndProgressHeader();
 
-        function initAudio() {
-            if (!synth && typeof Tone !== 'undefined') {
-                synth = new Tone.PolySynth(Tone.Synth).toDestination();
-                synth.volume.value = -8;
-            }
+        // Status pill di atas kartu jika kasus sudah dijawab
+        if (hasAnswered) {
+          const isCorrect = chosenOption === currentCase.correctIndex;
+          answeredStatusPill.classList.remove("hidden");
+          if (isCorrect) {
+            answeredStatusPill.className =
+              "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300";
+            answeredStatusPill.innerHTML = `<i class="fa-solid fa-check mr-1"></i>Benar`;
+          } else {
+            answeredStatusPill.className =
+              "px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/20 border border-rose-500/40 text-rose-300";
+            answeredStatusPill.innerHTML = `<i class="fa-solid fa-xmark mr-1"></i>Kurang Tepat`;
+          }
+        } else {
+          answeredStatusPill.classList.add("hidden");
         }
 
-        function playSound(type) {
-            if (!soundEnabled) return;
-            try {
-                initAudio();
-                if (Tone.context.state !== 'running') {
-                    Tone.start();
-                }
-                const now = Tone.now();
-                if (type === 'click') {
-                    synth.triggerAttackRelease("C5", "32n", now);
-                } else if (type === 'correct') {
-                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
-                    synth.triggerAttackRelease("C6", "8n", now + 0.12);
-                } else if (type === 'wrong') {
-                    synth.triggerAttackRelease(["E4", "Eb4"], "16n", now);
-                    synth.triggerAttackRelease("C4", "8n", now + 0.14);
-                } else if (type === 'finish') {
-                    synth.triggerAttackRelease("C5", "16n", now);
-                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
-                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
-                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
-                }
-            } catch (e) {
-                // Abaikan jika audio diblokir oleh kebijakan browser
-            }
-        }
+        // Render opsi A, B, C
+        optionsContainer.innerHTML = "";
+        currentCase.options.forEach((optText, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            "option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl text-slate-100 flex items-center justify-between gap-3 cursor-pointer";
 
-        soundToggle.addEventListener('click', () => {
-            soundEnabled = !soundEnabled;
-            if (soundEnabled) {
-                soundIcon.className = "fa-solid fa-volume-high text-indigo-400";
-                soundText.textContent = "Suara: ON";
-                playSound('click');
+          let badgeExtraClass = "";
+          let trailingIcon = "";
+
+          if (hasAnswered) {
+            btn.disabled = true;
+            btn.classList.remove("cursor-pointer");
+
+            if (optIdx === currentCase.correctIndex) {
+              btn.classList.add("option-correct");
+              badgeExtraClass = "!bg-emerald-500 !text-white";
+              trailingIcon = `<i class="fa-solid fa-circle-check text-emerald-400 text-lg shrink-0"></i>`;
+            } else if (optIdx === chosenOption) {
+              btn.classList.add("option-wrong");
+              badgeExtraClass = "!bg-rose-500 !text-white";
+              trailingIcon = `<i class="fa-solid fa-circle-xmark text-rose-400 text-lg shrink-0"></i>`;
             } else {
-                soundIcon.className = "fa-solid fa-volume-xmark text-slate-400";
-                soundText.textContent = "Suara: OFF";
+              btn.classList.add("opacity-55");
             }
+          }
+
+          btn.innerHTML = `
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <span class="choice-circle w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-sm shrink-0 ${badgeExtraClass}">
+                            ${letters[optIdx]}
+                        </span>
+                        <span class="text-sm sm:text-base font-medium leading-snug">${optText}</span>
+                    </div>
+                    ${trailingIcon}
+                `;
+
+          btn.addEventListener("click", () =>
+            handleSelectOption(index, optIdx),
+          );
+          optionsContainer.appendChild(btn);
         });
 
-        // ==========================================
-        // LOGIKA INTI PERMAINAN
-        // ==========================================
-
-        // Memulai permainan baru
-        function startGame() {
-            playSound('click');
-            currentQuestionIndex = 0;
-            score = 0;
-            correctCount = 0;
-            userAnswers = [];
-            isAnswered = false;
-
-            liveScore.textContent = "0";
-            startScreen.classList.add('hidden');
-            resultScreen.classList.add('hidden');
-            quizScreen.classList.remove('hidden');
-
-            renderQuestion();
+        // Tampilkan atau sembunyikan kotak "Pahamkan!"
+        if (hasAnswered) {
+          showFeedbackBox(currentCase, chosenOption, false);
+        } else {
+          feedbackBox.classList.add("hidden");
         }
 
-        // Menampilkan soal saat ini ke layar
-        function renderQuestion() {
-            isAnswered = false;
-            const currentData = quizQuestions[currentQuestionIndex];
-            const totalQuestions = quizQuestions.length;
+        // Atur tombol Kasus Sebelumnya & Kasus Berikutnya / Ringkasan
+        prevBtn.disabled = index === 0;
 
-            // Sembunyikan kotak penjelasan & tombol lanjut
-            feedbackBox.classList.add('hidden');
-            nextBtn.classList.add('hidden');
+        if (index === hkiCases.length - 1) {
+          nextBtnText.textContent = "Lihat Ringkasan Skor";
+          nextBtnIcon.className = "fa-solid fa-flag-checkered text-amber-300";
+        } else {
+          nextBtnText.textContent = "Kasus Berikutnya";
+          nextBtnIcon.className = "fa-solid fa-chevron-right text-amber-300";
+        }
+      }
 
-            // Update header progres & kategori
-            questionCounter.textContent = `Soal ${currentQuestionIndex + 1} / ${totalQuestions}`;
-            categoryBadge.innerHTML = `<i class="fa-solid ${currentData.icon} text-indigo-400"></i> <span>${currentData.category}</span>`;
+      function handleSelectOption(caseIdx, optIdx) {
+        if (selectedAnswers[caseIdx] !== null) return;
 
-            // Update progress bar
-            const progressPercent = ((currentQuestionIndex + 1) / totalQuestions) * 100;
-            progressBar.style.width = `${progressPercent}%`;
+        selectedAnswers[caseIdx] = optIdx;
+        const currentCase = hkiCases[caseIdx];
+        const isCorrect = optIdx === currentCase.correctIndex;
+        const letters = ["A", "B", "C"];
 
-            // Tampilkan teks pertanyaan
-            questionText.textContent = currentData.question;
+        updateScoreAndProgressHeader();
 
-            // Bersihkan dan buat tombol opsi jawaban (A, B, C, D)
-            optionsContainer.innerHTML = '';
-            const optionLetters = ['A', 'B', 'C', 'D'];
+        // Perbarui tampilan tombol opsi
+        const allButtons = optionsContainer.querySelectorAll(".option-btn");
+        allButtons.forEach((btn, idx) => {
+          btn.disabled = true;
+          btn.classList.remove("cursor-pointer");
+          const circle = btn.querySelector(".choice-circle");
 
-            currentData.options.forEach((optionText, index) => {
-                const button = document.createElement('button');
-                button.className = `option-btn w-full text-left p-4 rounded-2xl bg-white/5 border border-white/15 text-slate-100 flex items-center justify-between gap-3 cursor-pointer`;
-                button.innerHTML = `
-                    <div class="flex items-center gap-3.5">
-                        <span class="option-letter w-9 h-9 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center font-bold text-sm text-indigo-300 shrink-0">
-                            ${optionLetters[index]}
+          if (idx === currentCase.correctIndex) {
+            btn.classList.add("option-correct");
+            circle.classList.add("!bg-emerald-500", "!text-white");
+            btn.insertAdjacentHTML(
+              "beforeend",
+              `<i class="fa-solid fa-circle-check text-emerald-400 text-lg shrink-0"></i>`,
+            );
+          } else if (idx === optIdx && !isCorrect) {
+            btn.classList.add("option-wrong", "animate-shake");
+            circle.classList.add("!bg-rose-500", "!text-white");
+            btn.insertAdjacentHTML(
+              "beforeend",
+              `<i class="fa-solid fa-circle-xmark text-rose-400 text-lg shrink-0"></i>`,
+            );
+          } else {
+            btn.classList.add("opacity-55");
+          }
+        });
+
+        // Perbarui badge status kasus
+        answeredStatusPill.classList.remove("hidden");
+        if (isCorrect) {
+          answeredStatusPill.className =
+            "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300";
+          answeredStatusPill.innerHTML = `<i class="fa-solid fa-check mr-1"></i>Benar`;
+          playSound("correct");
+        } else {
+          answeredStatusPill.className =
+            "px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/20 border border-rose-500/40 text-rose-300";
+          answeredStatusPill.innerHTML = `<i class="fa-solid fa-xmark mr-1"></i>Kurang Tepat`;
+          playSound("wrong");
+        }
+
+        showFeedbackBox(currentCase, optIdx, true);
+      }
+
+      function showFeedbackBox(currentCase, chosenOption, animate) {
+        const isCorrect = chosenOption === currentCase.correctIndex;
+        const letters = ["A", "B", "C"];
+
+        if (isCorrect) {
+          feedbackBox.className = `rounded-2xl p-4 sm:p-5 mb-5 border border-emerald-500/40 bg-emerald-950/50 ${animate ? "animate-slide-up" : ""}`;
+          feedbackIconWrap.className =
+            "w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5";
+          feedbackIcon.className = "fa-solid fa-check text-base";
+          feedbackStatusTitle.className =
+            "font-extrabold text-sm sm:text-base text-emerald-300";
+          feedbackStatusTitle.textContent = `Tepat! Pilihan ${letters[currentCase.correctIndex]} benar (+10 poin)`;
+        } else {
+          feedbackBox.className = `rounded-2xl p-4 sm:p-5 mb-5 border border-rose-500/40 bg-rose-950/50 ${animate ? "animate-slide-up" : ""}`;
+          feedbackIconWrap.className =
+            "w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 mt-0.5";
+          feedbackIcon.className = "fa-solid fa-xmark text-base";
+          feedbackStatusTitle.className =
+            "font-extrabold text-sm sm:text-base text-rose-300";
+          feedbackStatusTitle.textContent = `Belum tepat — Jawaban benar adalah ${letters[currentCase.correctIndex]}`;
+        }
+
+        feedbackExplanation.textContent = currentCase.explanation;
+        feedbackBox.classList.remove("hidden");
+      }
+
+      function showSummaryScreen() {
+        playSound("click");
+        quizScreen.classList.add("hidden");
+        summaryScreen.classList.remove("hidden");
+
+        const stats = calculateStats();
+        const wrongOrUnanswered = hkiCases.length - stats.correct;
+
+        document.getElementById("final-score").textContent = stats.score;
+        document.getElementById("final-correct").textContent = stats.correct;
+        document.getElementById("final-wrong").textContent = wrongOrUnanswered;
+
+        const summaryHeading = document.getElementById("summary-heading");
+        const summarySubtext = document.getElementById("summary-subtext");
+
+        if (stats.score === 100) {
+          summaryHeading.textContent = "Sempurna! Semua Kasus Terpecahkan";
+          summarySubtext.textContent =
+            "Hebat! Kamu menjawab seluruh 10 studi kasus HKI dengan tepat.";
+        } else if (stats.score >= 70) {
+          summaryHeading.textContent = "Mantap! Pemahaman HKI Sangat Baik";
+          summarySubtext.textContent =
+            "Sebagian besar kasus sudah tepat. Pelajari penjelasan Pahamkan! di bawah ini.";
+        } else {
+          summaryHeading.textContent = "Rekapitulasi 10 Kasus HKI";
+          summarySubtext.textContent =
+            "Tinjau kembali jawaban dan penjelasan Pahamkan! untuk setiap kasus di bawah.";
+        }
+
+        const listEl = document.getElementById("summary-list");
+        listEl.innerHTML = "";
+        const letters = ["A", "B", "C"];
+
+        hkiCases.forEach((item, idx) => {
+          const chosen = selectedAnswers[idx];
+          const isAnswered = chosen !== null;
+          const isCorrect = isAnswered && chosen === item.correctIndex;
+
+          const cardClass = isCorrect
+            ? "border-emerald-500/30 bg-emerald-950/25"
+            : "border-rose-500/30 bg-rose-950/25";
+
+          const statusTag = isCorrect
+            ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Benar</span>`
+            : isAnswered
+              ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold"><i class="fa-solid fa-xmark mr-1"></i>Salah</span>`
+              : `<span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold">Belum Dijawab</span>`;
+
+          const userChoiceText = isAnswered
+            ? `${letters[chosen]}. ${item.options[chosen]}`
+            : "Belum memilih jawaban";
+
+          const correctChoiceText = `${letters[item.correctIndex]}. ${item.options[item.correctIndex]}`;
+
+          const card = document.createElement("div");
+          card.className = `rounded-2xl p-4 border ${cardClass}`;
+          card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                            KASUS ${item.caseNumber} — ${item.title}
                         </span>
-                        <span class="text-sm sm:text-base font-medium leading-snug">${optionText}</span>
+                        ${statusTag}
                     </div>
-                    <span class="status-icon text-lg shrink-0"></span>
-                `;
-
-                button.addEventListener('click', () => handleAnswerSelection(index, button));
-                optionsContainer.appendChild(button);
-            });
-        }
-
-        // Menangani saat pemain memilih jawaban
-        function handleAnswerSelection(selectedIndex, selectedButton) {
-            if (isAnswered) return; // Cegah klik ganda
-            isAnswered = true;
-
-            const currentData = quizQuestions[currentQuestionIndex];
-            const isCorrect = selectedIndex === currentData.correctIndex;
-            const allButtons = optionsContainer.querySelectorAll('.option-btn');
-
-            // Simpan riwayat jawaban untuk ulasan di akhir permainan
-            userAnswers.push({
-                questionNumber: currentQuestionIndex + 1,
-                category: currentData.category,
-                question: currentData.question,
-                options: currentData.options,
-                selectedIndex: selectedIndex,
-                correctIndex: currentData.correctIndex,
-                isCorrect: isCorrect,
-                explanation: currentData.explanation
-            });
-
-            // Nonaktifkan semua tombol opsi dan beri sorotan warna
-            allButtons.forEach((btn, idx) => {
-                btn.disabled = true;
-                btn.classList.remove('cursor-pointer');
-                const statusIcon = btn.querySelector('.status-icon');
-                const letterBadge = btn.querySelector('.option-letter');
-
-                if (idx === currentData.correctIndex) {
-                    // Sorot jawaban yang benar dengan hijau
-                    btn.classList.add('option-correct');
-                    letterBadge.classList.add('bg-emerald-500', 'text-white', 'border-emerald-400');
-                    statusIcon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
-                } else if (idx === selectedIndex && !isCorrect) {
-                    // Sorot pilihan salah pemain dengan merah
-                    btn.classList.add('option-wrong', 'animate-shake');
-                    letterBadge.classList.add('bg-rose-500', 'text-white', 'border-rose-400');
-                    statusIcon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-400"></i>';
-                } else {
-                    btn.classList.add('opacity-50');
-                }
-            });
-
-            // Update Skor & Tampilkan Umpan Balik ("Pahamkan!")
-            if (isCorrect) {
-                score += 10;
-                correctCount++;
-                liveScore.textContent = score;
-                playSound('correct');
-
-                feedbackBox.className = "rounded-2xl p-4 sm:p-5 mb-6 border border-emerald-500/40 bg-emerald-950/40 animate-slide-up";
-                feedbackIconWrap.className = "w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5";
-                feedbackIcon.className = "fa-solid fa-check text-lg";
-                feedbackTitle.className = "font-bold text-base sm:text-lg mb-1 text-emerald-300";
-                feedbackTitle.textContent = "Tepat Sekali! (+10 Poin)";
-            } else {
-                playSound('wrong');
-
-                feedbackBox.className = "rounded-2xl p-4 sm:p-5 mb-6 border border-rose-500/40 bg-rose-950/40 animate-slide-up";
-                feedbackIconWrap.className = "w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 mt-0.5";
-                feedbackIcon.className = "fa-solid fa-xmark text-lg";
-                feedbackTitle.className = "font-bold text-base sm:text-lg mb-1 text-rose-300";
-                feedbackTitle.textContent = `Kurang Tepat! Jawaban benar adalah ${['A', 'B', 'C', 'D'][currentData.correctIndex]}.`;
-            }
-
-            // Isi penjelasan dan tampilkan kotak umpan balik
-            feedbackExplanation.textContent = currentData.explanation;
-            feedbackBox.classList.remove('hidden');
-
-            // Atur teks tombol lanjut
-            if (currentQuestionIndex === quizQuestions.length - 1) {
-                nextBtnText.textContent = "Lihat Hasil & Ulasan";
-            } else {
-                nextBtnText.textContent = "Soal Berikutnya";
-            }
-            nextBtn.classList.remove('hidden');
-        }
-
-        // Pindah ke soal berikutnya atau tampilkan layar hasil akhir
-        function handleNextQuestion() {
-            playSound('click');
-            currentQuestionIndex++;
-
-            if (currentQuestionIndex < quizQuestions.length) {
-                renderQuestion();
-            } else {
-                showFinalResults();
-            }
-        }
-
-        // Menampilkan layar hasil akhir & ulasan seluruh soal
-        function showFinalResults() {
-            playSound('finish');
-            quizScreen.classList.add('hidden');
-            resultScreen.classList.remove('hidden');
-
-            const totalQuestions = quizQuestions.length;
-            const wrongCount = totalQuestions - correctCount;
-
-            // Tampilkan angka statistik
-            document.getElementById('final-score').textContent = score;
-            document.getElementById('total-correct').textContent = correctCount;
-            document.getElementById('total-wrong').textContent = wrongCount;
-
-            // Pesan apresiasi dinamis berdasarkan skor
-            const resultTitle = document.getElementById('result-title');
-            const resultSubtitle = document.getElementById('result-subtitle');
-            const badgeIcon = document.getElementById('result-badge-icon');
-
-            if (score === 100) {
-                resultTitle.textContent = "Sempurna! Sang Juara Wawasan 🏆";
-                resultSubtitle.textContent = "Luar biasa! Kamu menjawab semua 10 soal dengan benar tanpa cela.";
-                badgeIcon.className = "w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-500/40";
-            } else if (score >= 70) {
-                resultTitle.textContent = "Hebat! Wawasanmu Sangat Luas 🌟";
-                resultSubtitle.textContent = "Hasil yang sangat membanggakan! Simak ulasan di bawah untuk menyempurnakan pemahamanmu.";
-                badgeIcon.className = "w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-tr from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/40";
-            } else if (score >= 40) {
-                resultTitle.textContent = "Cukup Bagus! Terus Belajar 👍";
-                resultSubtitle.textContent = "Kamu sudah menguasai beberapa topik. Baca kunci pembahasan di bawah agar makin paham!";
-                badgeIcon.className = "w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/40";
-            } else {
-                resultTitle.textContent = "Jangan Menyerah! Ayo Coba Lagi 💪";
-                resultSubtitle.textContent = "Setiap kesalahan adalah langkah awal untuk belajar hal baru. Pelajari ulasan di bawah ini ya!";
-                badgeIcon.className = "w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-tr from-rose-500 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-500/40";
-            }
-
-            // Render Ulasan Lengkap Seluruh Soal
-            const reviewList = document.getElementById('review-list');
-            reviewList.innerHTML = '';
-            const optionLetters = ['A', 'B', 'C', 'D'];
-
-            userAnswers.forEach((item) => {
-                const reviewCard = document.createElement('div');
-                const borderClass = item.isCorrect ? 'border-emerald-500/30 bg-emerald-950/20' : 'border-rose-500/30 bg-rose-950/20';
-                const statusBadge = item.isCorrect
-                    ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-check"></i> Benar</span>`
-                    : `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-xmark"></i> Salah</span>`;
-
-                reviewCard.className = `rounded-2xl p-4 sm:p-5 border ${borderClass}`;
-                reviewCard.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <span class="text-xs font-bold text-indigo-300 uppercase tracking-wider">
-                            Soal #${item.questionNumber} • ${item.category}
-                        </span>
-                        ${statusBadge}
-                    </div>
-                    <p class="font-semibold text-white text-sm sm:text-base mb-3 leading-snug">
-                        ${item.question}
-                    </p>
-                    <div class="space-y-1.5 text-xs sm:text-sm mb-3">
-                        <div class="flex items-start gap-2 ${item.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
-                            <span class="font-bold shrink-0">Jawabanmu:</span>
-                            <span>${optionLetters[item.selectedIndex]}. ${item.options[item.selectedIndex]}</span>
+                    <p class="text-xs sm:text-sm font-semibold text-white mb-2.5">${item.question}</p>
+                    <div class="space-y-1 text-xs mb-2.5">
+                        <div class="${isCorrect ? "text-emerald-300" : "text-rose-300"}">
+                            <span class="font-bold">Pilihanmu:</span> ${userChoiceText}
                         </div>
-                        ${!item.isCorrect ? `
-                        <div class="flex items-start gap-2 text-emerald-300">
-                            <span class="font-bold shrink-0">Kunci Benar:</span>
-                            <span>${optionLetters[item.correctIndex]}. ${item.options[item.correctIndex]}</span>
+                        <div class="text-emerald-300">
+                            <span class="font-bold">Jawaban Benar:</span> ${correctChoiceText}
                         </div>
-                        ` : ''}
                     </div>
-                    <div class="bg-slate-900/60 rounded-xl p-3 border border-white/5 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        <span class="text-indigo-300 font-bold"><i class="fa-solid fa-lightbulb mr-1"></i>Pahamkan:</span>
-                        ${item.explanation}
+                    <div class="bg-slate-950/70 rounded-xl p-3 border border-purple-500/20 text-xs text-slate-200 leading-relaxed">
+                        <span class="text-amber-300 font-extrabold mr-1">Pahamkan!</span>${item.explanation.replace(/^Pahamkan!\s*/i, "")}
                     </div>
                 `;
-                reviewList.appendChild(reviewCard);
-            });
-        }
+          listEl.appendChild(card);
+        });
+      }
 
-        // Event Listeners Tombol Navigasi
-        startBtn.addEventListener('click', startGame);
-        nextBtn.addEventListener('click', handleNextQuestion);
-        restartBtn.addEventListener('click', startGame);
+      // ==========================================
+      // EVENT LISTENER NAVIGASI
+      // ==========================================
+      startBtn.addEventListener("click", startQuiz);
+
+      prevBtn.addEventListener("click", () => {
+        if (currentCaseIndex > 0) {
+          playSound("click");
+          currentCaseIndex--;
+          renderCase(currentCaseIndex);
+        }
+      });
+
+      nextBtn.addEventListener("click", () => {
+        playSound("click");
+        if (currentCaseIndex < hkiCases.length - 1) {
+          currentCaseIndex++;
+          renderCase(currentCaseIndex);
+        } else {
+          showSummaryScreen();
+        }
+      });
+
+      backToCasesBtn.addEventListener("click", () => {
+        playSound("click");
+        summaryScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+        currentCaseIndex = 0;
+        renderCase(currentCaseIndex);
+      });
+
+      restartBtn.addEventListener("click", startQuiz);
     </script>
-</body>
+  </body>
 </html>
